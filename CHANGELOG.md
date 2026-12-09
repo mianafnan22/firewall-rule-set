@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Calendar Versioning](https://calver.org/) of
 the following form: YYYY.0M.0D.
 
+## [2026.11.13]
+
+### Added
+
+- Designed kernel and enhanced interfaces for the `FirewallRuleSet` component
+- Added `Rule`, `Packet`, `Action`, `Protocol`, and `Ipv4` supporting types
+- Implemented `FirewallRuleSetSecondary` with first-match evaluation,
+  shadowed-rule detection, and the common methods
+- Implemented `FirewallRuleSet1L` kernel on top of `Sequence`
+- Added JUnit test suites for the kernel, secondary methods, and supporting
+  types
+- Added `HomeNetworkAudit` and `ZoneFirewall` use cases
+- Added a GitHub Actions CI pipeline that compiles the project, runs every
+  JUnit test and both use cases, checks `src/` against the course checkstyle
+  configuration, and generates JavaDoc
+- Added JavaDoc generation with the OSU contract tags (`@requires`,
+  `@ensures`, `@convention`, `@correspondence`, and others)
+
 ## [Unreleased]
 
 - Fixed an issue where the course URLs dropped the `web-sw1` paths

@@ -1,3 +1,52 @@
+# FirewallRuleSet
+
+A packet-filtering firewall rule set built as an OSU software-discipline
+component. A `FirewallRuleSet` is an ordered list of rules. Each rule matches
+packets by protocol (TCP, UDP, or ANY), source network in CIDR notation, and
+destination port range. Evaluation is first-match-wins with a default-deny
+policy, and the component can detect shadowed rules: rules placed after a
+broader rule so that they can never fire.
+
+## Layout
+
+```text
+src/components/firewallruleset/
+    FirewallRuleSetKernel.java     kernel interface (addRule, removeRule, size)
+    FirewallRuleSet.java           enhanced interface
+    FirewallRuleSetSecondary.java  secondary methods + equals/hashCode/toString
+    FirewallRuleSet1L.java         kernel implementation on Sequence<Rule>
+    Rule.java, Packet.java         immutable value types
+    Action.java, Protocol.java     enums
+    Ipv4.java                      IPv4 / CIDR parsing utilities
+.github/workflows/ci.yml           CI: build, test, checkstyle, JavaDoc
+src/HomeNetworkAudit.java          use case 1: standalone audit and fix
+src/ZoneFirewall.java              use case 2: component used in a representation
+test/components/firewallruleset/   JUnit 4 test suites (99 tests)
+```
+
+## Building
+
+Put `components.jar` and the JUnit libraries in `lib/` as described in the
+template steps below, then run the tests from the VS Code Testing panel and
+run either use case with "Run Java".
+
+## Beyond the Requirements
+
+- **Continuous integration.** `.github/workflows/ci.yml` runs on every push
+  and pull request. It downloads `components.jar` and JUnit, compiles the
+  project, runs all 99 tests and both use cases, fails if checkstyle reports
+  any problem in `src/`, and generates JavaDoc. Results appear under the
+  repository's **Actions** tab.
+- **JavaDoc.** The CI run uploads the generated documentation as a `javadoc`
+  artifact on each run's summary page. The OSU contract tags (`@requires`,
+  `@ensures`, `@updates`, `@convention`, `@correspondence`, and the rest) are
+  rendered as labeled sections.
+- **Versioning.** The component uses calendar versioning (`YYYY.0M.0D`), as
+  recorded in [CHANGELOG.md](CHANGELOG.md). Each release is tagged in git
+  with a matching `vYYYY.MM.DD` tag.
+
+---
+
 # Portfolio Project
 
 The purpose of this repo is to provide a framework for creating your own
@@ -8,35 +57,6 @@ or not to make your own, consider the following testimonial:
 > of the OSU software discipline while also giving me the flexibility to
 > design something that reflected my interests. This made the experience
 > rewarding and enjoyable as I created a product I was proud of!
-
-Given the proliferation of LLMs and their ability to one-shot something
-like this, I once considered getting rid of this project. If you're reading
-this, you have the following student's mildly edited testimonial to thank:
-
-> I recently heard that you were considering removing the portfolio project
-> from future semesters, and I wanted to share my experience because that
-> **assignment genuinely helped me discover my interest in control systems.**
-> 
-> After taking your class, I joined \[a control systems lab\] over the summer.
-> There, I worked on autonomous vehicle systems, including PID controller tuning
-> and real-vehicle testing.
->
-> It was exciting to go from writing a PID controller for a class project to
-> seeing how PID tuning affects the behavior of a real vehicle just a few months
-> later. I've attached a photo of our research vehicle at the testing site; in
-> case you'd be interested in seeing where that project eventually led me.
-> 
-> Looking back, I feel that your portfolio project accomplished exactly what it
-> was intended to do for me: it encouraged me to explore something I was genuinely
-> interested in and helped shape the direction I now hope to pursue in graduate
-> school and my career.
->
-> Thank you again for your time and for making that project part of the course.
-> It really made a difference for me.
-
-Hopefully, this also encourages you to complete the project honestly. I would
-rather not grade something that you have not written. It's genuinely 
-soul-crushing.
 
 ## Recommended Steps to Get Started
 
@@ -111,7 +131,7 @@ template.
 
 Now that you have everything setup, you can begin crafting your component. All
 of the directions you need to get started are in the
-[DIRECTIONS.md](doc/DIRECTIONS.md) file under the docs folder.
+[DIRECTIONS.md](doc\DIRECTIONS.md) file under the docs folder.
 
 [components-jar]: https://cse22x1.engineering.osu.edu/common/components.jar
 [jdk-downloads]: https://www.oracle.com/java/technologies/downloads/
