@@ -6,14 +6,6 @@
 #   3. runs every JUnit test class
 #   4. checks src/ against the course checkstyle configuration
 #   5. generates JavaDoc and uploads it as a build artifact
-# Continuous integration for the FirewallRuleSet component.
-#
-# On every push and pull request this workflow:
-#   1. downloads components.jar and the JUnit libraries into lib/
-#   2. compiles src/ and test/
-#   3. runs every JUnit test class
-#   4. checks src/ against the course checkstyle configuration
-#   5. generates JavaDoc and uploads it as a build artifact
 name: CI
 
 on:
@@ -46,55 +38,6 @@ jobs:
           get lib/junit-4.13.2.jar https://repo1.maven.org/maven2/junit/junit/4.13.2/junit-4.13.2.jar
           get lib/hamcrest-core-1.3.jar https://repo1.maven.org/maven2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar
           get checkstyle.jar https://github.com/checkstyle/checkstyle/releases/download/checkstyle-10.17.0/checkstyle-10.17.0-all.jar
-
-      - name: Compile
-        run: |
-          javac -cp "lib/*" -d bin $(find src test -name '*.java')
-
-      - name: Run tests
-        run: |
-          tests=$(cd test && find . -name '*Test.java' \
-            | sed -e 's#^\./##' -e 's#\.java$##' -e 's#/#.#g')
-          echo "Test classes: $tests"
-          java -ea -cp "bin:lib/*" org.junit.runner.JUnitCore $tests
-
-      - name: Run use cases
-        run: |
-          java -ea -cp "bin:lib/*" HomeNetworkAudit
-          java -ea -cp "bin:lib/*" ZoneFirewall
-
-      - name: Checkstyle (src)
-        run: |
-          java -jar checkstyle.jar \
-            -c .vscode/osu-cse-checkstyle-config.xml \
-            $(find src -name '*.java') | tee checkstyle.txt
-          if grep -q '\[WARN\]\|\[ERROR\]' checkstyle.txt; then
-            echo "Checkstyle reported problems in src/"
-            exit 1
-          fi
-
-      - name: Generate JavaDoc
-        run: |
-          javadoc -quiet -Xdoclint:none -cp "lib/*" -d javadoc \
-            -sourcepath src -subpackages components.firewallruleset \
-            -tag mathsubtypes:a:"Mathematical Subtypes:" \
-            -tag mathmodel:a:"Mathematical Model:" \
-            -tag constraint:a:"Constraint:" \
-            -tag initially:a:"Initially:" \
-            -tag convention:a:"Convention:" \
-            -tag correspondence:a:"Correspondence:" \
-            -tag requires:a:"Requires:" \
-            -tag ensures:a:"Ensures:" \
-            -tag updates:a:"Updates:" \
-            -tag replaces:a:"Replaces:" \
-            -tag clears:a:"Clears:" \
-            -tag restores:a:"Restores:"
-
-      - name: Upload JavaDoc
-        uses: actions/upload-artifact@v4
-        with:
-          name: javadoc
-          path: javadoc
 
       - name: Compile
         run: |
